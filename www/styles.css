@@ -1,0 +1,610 @@
+/* CSS styles used in the shiny app */
+
+/* 1. STYLING APPLICABLE TO WHOLE DASHBOARD ----------------------------*/
+@font-face {  
+  src: url(DINPro-Light.ttf);
+  font-family: "DINPro-Light";
+}
+
+a {
+  color: #A21824;
+}
+/* Add orange border to all links in dashboard when focused on*/
+a:focus {
+  outline: 3px solid orange;
+}
+
+a:hover {
+    color: #A21824;
+    background-color: none;
+}
+
+body {
+  font-family: 'DINPro-Light', sans-serif; /* Usa DINPro-Light como fuente principal, y si no está disponible, usa una fuente sans-serif como alternativa */
+}
+
+
+/* Remove dashboard padding*/
+.container-fluid {padding: 0;}
+
+
+/* to avoid red text error messages in the whole app*/
+/* .shiny-output-error { visibility: hidden; }
+.shiny-output-error:before { visibility: hidden; } */
+
+
+/* Style sidebars/well panels */
+.well {background-color:#ffffff;
+   border: 0 solid #ffffff;
+       padding: 5px; box-shadow: none; }
+ 
+      
+
+/* Definir el color de la barra de navegación */
+.navbar-default {
+  /* background-color: #FE4902; */
+  background-color: #A21824;
+  border: none;
+  margin: 0 !important;
+
+}
+
+/* Le pone un fondo al logo de la barra de navegación */
+.navbar-brand, .navbar-default:hover .navbar-brand:hover {
+  background-color: #ffffff;
+  padding: 10px;
+
+}
+
+/* Changes font to white in nav bar */
+.navbar-default .navbar-nav > li > a {
+  color: #ffffff;
+
+}
+
+/* Changes colour of active (clicked) tab on the nav bar */
+.navbar-default .navbar-nav > .active > a, .navbar-default .navbar-nav > .active > a:focus, .navbar-default .navbar-nav > .active > a:hover {
+  color: #ffffff;
+  /*background-color: #e44101;*/
+  background-color: #902313;
+
+}
+
+/* Style the tab when hovered over */
+.navbar-default .navbar-nav > li > a:hover, .navbar-default .navbar-nav > li > a:focus {
+  color: #ffffff;
+  /*background-color: #e44101;*/
+  background-color: #902313;
+
+}
+
+/* Add orange border to tabs when focused on*/
+.navbar-nav>.active>a:focus {
+  outline: 3px solid #ffffff;
+}
+
+                          
+/* Padding and margins of filters and labels*/
+.form-group {margin: 3px}
+
+.li-custom {margin-bottom: 10px;} /* bullet point list items */
+
+.shiny-options-group { margin-top: 3px; }
+
+.selectize-control { margin-bottom: 3px}
+
+.selectize-input {padding: 3px 3px; min-height: 10px; line-height: 18px;}
+
+.selectize-dropdown {line-height: 18px; }
+
+.control-label { margin-bottom: 1px}
+                          
+
+
+/*Style for download buttons */
+.down{ background-color:#ffffff; color: white; background-image:none; 
+       min-width: 23vh;  font-size: 14px; padding: 5px 10px; 
+       margin-top: 5px; margin-left: 3px, font-family : 'DINPro-Light';}
+       
+       
+ /*Colour for disabled download buttons 
+ (This must come after .down so it will override background-color) */
+.down_disabled{ background-color:#a6a6a6}
+                          
+               
+/*External links underlined an open a new tab */
+.externallink{text-decoration: underline;} 
+
+
+/* Set size of all headers */
+
+
+h6 {
+	font-family: 'DINPro-Light';
+	font-size: 18px;
+	color: white;
+	font-weight: bold;
+}
+
+h5 {
+	font-family: 'DINPro-Light';
+	font-weight: bold;
+	font-size: 18px;
+	color: #9A9A9A;
+}
+
+h4 {
+	font-family: 'DINPro-Light';
+	font-size: 12px;
+	color: #A21824;
+}
+
+h3 {
+	font-family: 'DINPro-Light';
+	font-size: 16px;
+	color: #A21824;
+	font-weight: bold;
+}
+
+h2 {
+	font-family: 'DINPro-Light';
+	color: #9A9A9A;
+	font-size: 24px;
+	font-weight: bold;
+}
+
+h1 {
+	font-family: 'DINPro-Light';
+	font-size: 30px;
+	/*color: #A21824;*/
+	color: #fff;
+}
+
+p {
+	font-family: 'DINPro-Light';
+	color: #9A9A9A;
+}
+ 
+ 
+ 
+/* Styling of blue buttons to match PHS website*/ 
+.button {
+    display: inline-block;
+    margin-bottom: 0;
+    margin:5px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    background-image: none;
+    color: #fff;
+    background-color: #A21824;
+    /*background-color: #e44101;*/
+    border-color: #9A9A9A;
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    font-size: 15px;
+    line-height: 1.42857143;
+    border-radius: 0;}
+
+    
+ /* Cambiar el color de los colores al pasarles por encima. */
+.button:hover {
+    background-color: #FE4902;
+    border-color:#A21824;
+}
+
+
+
+  
+/* Changes button styling when user clicks*/ 
+.button:active{  
+  color: #fff;
+    background-color: #A21824;
+    background-image: none;
+    border-color: #9A9A9A;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 13%);
+}
+
+
+
+
+/* This defines the colour of the active (clicked) button */
+.btn-default.active:focus, .btn-default.active:hover {
+color: #fff;
+    background-color: #A21824;
+    background-image: none;
+    border-color: #9A9A9A;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 13%);
+  outline: 3px solid orange;
+}
+
+/* This defines the colour of the button that is selected when you first go to the tab */
+.btn-default.active, .btn-default:active, .open>.dropdown-toggle.btn-primary {
+  color: #fff;
+    background-color: #A21824;
+    background-image: none;
+    border-color:#9A9A9A;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 13%);
+  outline: 3px solid orange;
+
+}
+
+/* This defines the colour of the button in the instant it is clicked  */
+.btn-default:hover:focus:active {
+  color: #fff;
+    background-color: #A21824;
+    background-image: none;
+    border-color: #9A9A9A;
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 13%);
+  outline: 3px solid orange;
+
+}
+
+
+/* a grey container to place dashboard items in*/ 
+.grey-container{
+  background-color:#F7F7F7
+}
+ 
+
+ /* responsive layout for items placed in container - for larger screens*/
+.container-inner-contents{
+  display: flex;
+  flex-direction: row;
+  padding-left:10px;
+  padding-right:10px;
+}  
+
+ /* responsive layout for items placed in container - for for smaller screens*/
+@media (max-width: 800px) {
+.container-inner-contents {
+    flex-direction: column;
+}
+}
+
+
+
+/* Deprivation boxes text */
+.depr-text-box {width:100%; height:100%; background-color:white;
+    margin-bottom: 20px; box-shadow: 0 2px 5px 0 rgba(0,0,0,.26);
+    transition: 0.5s ease; } 
+    
+.depr-text-box .title{background-color: #9A9A9A color: white;   font-weight:bold;
+    font-size: 20px; display:block; line-height:20px; padding: 5px; padding-left: 20px; }
+    
+.depr-text-box .content{ color: black; overflow: hidden; padding: 10px; min-height: 0px;}
+        
+     
+
+/* HOMEPAGE STYLING ---------------------*/ 
+
+/* section 1: the hero at top of homepage*/ 
+
+.hero{
+  /* Using "linear-gradient" to add gradient to the image. This will make the text easier to read linear-gradient(to bottom right, #fff, rgba(0, 0, 0, 0)),  */
+  
+  /* background-image:linear-gradient(to bottom right, #A21824, #A21831); */
+  background-image:url('Fondo_landing_page.png');
+  /* background-image:linear-gradient(to bottom right, #FE4902, #FE492B); */
+  background-color: #9A9A9A;
+  width: auto;
+  max-width: 100%;
+
+ /* Set a specific height/add padding */
+  height: 40%;
+  display: flex;
+  padding-left:45px;
+  padding-right:45px;
+  padding-top:20px;
+  padding-bottom:35px;
+
+  /* Position and center the image to scale nicely on all screens */
+  background-position: bottom right;
+  background-repeat: no-repeat;
+  background-size: cover;
+  
+}
+
+
+/* formatting the header within the hero*/
+.hero h1{
+  font-size: 36px;
+  font-weight: 700;
+  font-family: 'DINPro-Light';
+  /* color:#A21824;*/
+  color:#fff;
+  }
+  
+  
+
+  
+/* formatting the tagline within the hero*/
+.hero h2{
+ font-size: 18px;
+    /* color: #9A9A9A; */
+    color:white;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    font-family: 'DINPro-Light';
+  }
+
+/* formatting the two buttons within the hero*/
+.hero-button{
+  display: inline-block;
+    margin: 5px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    background-image: none;
+    color: #fff;
+    background-color: #A21824;
+    padding: 6px 12px;
+    font-size: 15px;
+    line-height: 1.42857143;
+    border-radius: 2px;
+    border-style:none;
+    font-family: 'DINPro-Light';
+  
+}
+
+
+/* Adding orange border to buttons when 'focused' on for accessibility reasons*/
+.hero-button:focus {
+  outline: 3px solid orange;}
+  
+
+/* section 2: boxes on homepage linking to different tabs*/ 
+
+
+/* Homepage - styling clickable buttons to take to new tab*/
+.featured-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    box-shadow: rgb(27 31 35 / 10%) 0 1px 0;
+    flex:1; /* ensures that the boxes are evenly spaced in the container*/
+    margin:5px;
+    color:black;
+    }
+    
+/* Homepage - styling clickable buttons to take to new tab - change backaground color to lght grey on hover*/    
+ .featured-item:hover{
+   cursor: pointer;
+   background-color:  #e0e0e0;
+   text-decoration: none;
+
+}   
+
+
+
+/* Tab buttons - centre position all the text  */     
+.features-text-section {
+    text-align: center!important;
+    padding: 1rem;
+    color : black;
+    text-decoration: none;
+}
+
+
+
+
+/* Format icons on homepage*/ 
+.icon-box {
+    height: 75px;
+    width: 75px;
+    border-radius: 50%;
+    margin: 15px auto 35px auto;
+    margin-bottom:10px;
+    background: #a6a6a6;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fea480;
+    color: #A21824;
+
+}
+
+
+/* section 3: what's new/ indicator updates boxes*/ 
+
+
+/* make small cards in middle container white with even space between them in the container */
+.white-box{
+  background-color:white;
+  padding:10px;
+  margin:10px;
+  flex: 1;
+}
+
+
+
+/* Section 4: Additional links ------------------*/ 
+
+/* Footer container for bottom of homepage*/ 
+.phs-purple-container{
+  background-color:#A21824; /* Make PHS purple to match PHS website footer*/
+}
+
+
+
+/* Add left border to groups of links on smaller screens to make easier to read */ 
+@media (max-width: 800px) {
+  .links-item > a {
+   border-left-style:solid;
+   padding-left:10px;
+  }
+}
+
+.links-item > a{
+  color:#fff;
+  font-size:16px;
+}
+
+.bottom-links > a{
+  color: #fff;
+  font-size:16px;
+}
+
+
+
+/* Displays links in footer from top to bottom */ 
+.links-item{
+  display:flex;
+  margin:10px;
+  flex-direction:column;
+  flex:1;
+  color: brown; /* Changes links 'groups' headers colorn to light purple*/ 
+}
+
+
+
+/* Styling bottom section of footer (i.e. links to stay in contact, newsletter sign up etc.*/
+.bottom-links {
+  display:flex;
+  flex-direction:row;
+  column-gap:20px;
+  padding:15px;
+}
+
+
+
+ /* INDICATOR DEFINITIONS TAB STYLING*/ 
+
+/* Ensures indicator search bar on indicator definitions tab is left-aligned*/ 
+.rt-search {align-self:flex-start;
+            margin-left:18px;
+}
+
+
+/* Styling the content that is expanded when user clicks on row*/ 
+.rt-tr-details{
+  padding: 24px;
+  box-shadow: inset 0 1px 3px #dbdbdb;
+  background: hsl(213, 20%, 99%);
+}
+
+
+/* PHS table styling for metholody section*/ 
+
+/* Style the table headers*/ 
+.phs-table th{
+  border:thin solid white;
+  background-color:white;
+  color:white;
+  padding:3px;
+  word-break: break-all;
+  }
+
+/* Style the table cells*/  
+.phs-table td{
+  border:thin solid white;
+  padding:3px;
+  }
+
+
+
+
+
+/* Smaller screens display button under text*/
+@media (max-width: 800px) {
+    .tech-doc-download{
+    display:flex;
+    flex-direction:column;
+  }
+}
+
+
+@media (max-width: 800px) {
+    .summary-instructions{
+    display:flex;
+    flex-direction:column;
+  }
+}
+
+
+
+.summary-key {
+        display: flex;
+        align-items: center;
+      }
+      
+      
+ .summary-key-circle {
+        height: 25px;
+        width: 25px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 10px;
+      }
+      
+input.form-control {
+    text-align: center;
+}
+
+.form-control{
+  text-align: center;
+}
+
+.rt-th-inner{
+  text-align: center;
+}
+
+.rt-align-center{
+  text-align: left;
+  
+}
+.btn-primary{
+  color: #ffffff;
+  background-color: #fe4902;
+  border-color:#fe4902;
+}
+
+.panel-primary {
+  border-color: #FE4902;
+}
+              
+.btn-primary:hover {
+  background-color: #E7E6E6;
+  border-color: #E7E6E6;
+  color: #FE4902;
+  cursor: pointer;
+}
+
+.btn-primary:focus, .btn-primary.focus {
+    color: #ffffff;
+    background-color: #FE4902;
+    border-color: #FE4902;
+}
+
+/* Estilo del tab activo en navlistPanel */
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:focus,
+.nav-pills > li.active > a:hover {
+    background-color: white !important;
+    color: #A21824 !important;
+    border: 2px solid #A21824 !important;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+/* Estilo de los tabs inactivos */
+.nav-pills > li > a {
+    color: #A21824 !important;
+    background-color: transparent !important;
+    font-weight: normal;
+}
+
+/* Hover para tabs inactivos */
+.nav-pills > li > a:hover {
+    background-color: #fbeeee !important;
+    border-radius: 6px;
+}

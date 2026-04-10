@@ -1,0 +1,13 @@
+name: RERO_Coltefinanciera
+title: RERO_Coltefinanciera
+username: pronus
+account: pronus
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 12467339
+bundleId: 9232154
+url: https://pronus.shinyapps.io/RERO_Coltefinanciera/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: .RData|activos.xlsx|Almacenamiento/dataframe.py|Almacenamiento/notebook.ipynb|Almacenamiento/VERRO.py|Dockerfile|foo.rds|ingresos_por_intereses.xlsx|Popups/Riesgos.R|Bases

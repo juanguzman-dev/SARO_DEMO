@@ -1,0 +1,54 @@
+name: Run R Script on events
+
+on:
+  workflow_dispatch:
+    inputs:
+      usuario:
+        required: true
+        description: 'Usuario que ejecutó'
+      log_file:
+        required: true
+        description: 'Nombre del log JSON en Blob'
+
+jobs:
+  run-r:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+
+      - name: Install system dependencies and ODBC Driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl gnupg libcurl4-openssl-dev libssl-dev libxml2-dev unixodbc-dev libgmp-dev libglpk-dev
+          curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+          curl https://packages.microsoft.com/config/ubuntu/20.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17
+
+      - name: Install pak (fast R package manager)
+        run: |
+          Rscript -e 'install.packages("pak", repos = "https://cloud.r-project.org")'
+
+      - name: Install required R packages
+        run: |
+          Rscript -e 'pak::pkg_install(c(
+            "readxl", "rio", "odbc", "DBI", "tidyr", "stringr", "dplyr",
+            "AzureStor", "lubridate", "readr", "scales", "bigrquery", "timetk"
+          ))'
+
+      - name: Show workflow inputs
+        run: |
+          echo "Usuario que ejecutó: ${{ github.event.inputs.usuario }}"
+          echo "Log file en Blob: ${{ github.event.inputs.log_file }}"
+
+      - name: Run R script
+        env:
+          USUARIO: ${{ github.event.inputs.usuario }}
+          LOG_FILE: ${{ github.event.inputs.log_file }}
+        run: |
+          Rscript "Bases/bases.R"

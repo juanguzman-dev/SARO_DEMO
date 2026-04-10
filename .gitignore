@@ -1,0 +1,14 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+Dockerfile
+Dockerfile
+
+# Archivos de configuración local ODBC
+freetds.conf
+odbc.ini
+odbcinst.ini
+.DS_Store
+main.R

@@ -1,0 +1,122 @@
+{
+	"info": {
+		"_postman_id": "e184446a-7888-42f7-bd6a-27f81c734329",
+		"name": "Registro API Colte",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "37156663"
+	},
+	"item": [
+		{
+			"name": "IDsRiesgo",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://apicolte-fyaye2e3hxb4efdp.eastus-01.azurewebsites.net/idsriesgos",
+					"protocol": "https",
+					"host": [
+						"apicolte-fyaye2e3hxb4efdp",
+						"eastus-01",
+						"azurewebsites",
+						"net"
+					],
+					"path": [
+						"idsriesgos"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CreacionEro",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "https://apicolte-fyaye2e3hxb4efdp.eastus-01.azurewebsites.net/Creacionero?id_riesgo=R34-AP-GH-04&Tipo_ero=Materializado&Fecha_i=2024-01-01&Fecha_f=2024-01-01&Fecha_d=2024-01-01&Line_1=Finanzas%20Corporativas&Line_2=Finanzas%20Corporativas&Departamento=ANTIOQUIA&Municipio=MEDELL%C3%8DN&Prioridad=ALTA&Descripcion=FUNCIONO&Producto=Cuenta%20de%20ahorros&Area=Centro%20Coltejer%20Medell%C3%ADn&Canal=Agencia&hora_inicio=00%3A00%3A00&hora_finalizacion=00%3A00%3A00&hora_descubrimiento=00%3A00%3A00",
+					"protocol": "https",
+					"host": [
+						"apicolte-fyaye2e3hxb4efdp",
+						"eastus-01",
+						"azurewebsites",
+						"net"
+					],
+					"path": [
+						"Creacionero"
+					],
+					"query": [
+						{
+							"key": "id_riesgo",
+							"value": "R34-AP-GH-04"
+						},
+						{
+							"key": "Tipo_ero",
+							"value": "Materializado"
+						},
+						{
+							"key": "Fecha_i",
+							"value": "2024-01-01"
+						},
+						{
+							"key": "Fecha_f",
+							"value": "2024-01-01"
+						},
+						{
+							"key": "Fecha_d",
+							"value": "2024-01-01"
+						},
+						{
+							"key": "Line_1",
+							"value": "Finanzas%20Corporativas"
+						},
+						{
+							"key": "Line_2",
+							"value": "Finanzas%20Corporativas"
+						},
+						{
+							"key": "Departamento",
+							"value": "ANTIOQUIA"
+						},
+						{
+							"key": "Municipio",
+							"value": "MEDELL%C3%8DN"
+						},
+						{
+							"key": "Prioridad",
+							"value": "ALTA"
+						},
+						{
+							"key": "Descripcion",
+							"value": "FUNCIONO"
+						},
+						{
+							"key": "Producto",
+							"value": "Cuenta%20de%20ahorros"
+						},
+						{
+							"key": "Area",
+							"value": "Centro%20Coltejer%20Medell%C3%ADn"
+						},
+						{
+							"key": "Canal",
+							"value": "Agencia"
+						},
+						{
+							"key": "hora_inicio",
+							"value": "00%3A00%3A00"
+						},
+						{
+							"key": "hora_finalizacion",
+							"value": "00%3A00%3A00"
+						},
+						{
+							"key": "hora_descubrimiento",
+							"value": "00%3A00%3A00"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

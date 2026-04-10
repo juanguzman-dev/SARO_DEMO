@@ -1,0 +1,428 @@
+# 📊 Aplicación Shiny: *RERO COLTEFINANCIERA*
+
+## 📌 Descripción
+
+Esta aplicación permite la gestión completa del riesgo operativo y puede ser reproducible para cada entidad, cuenta los siguientes modulos:
+
+- Administración
+    - Delegar director
+    - Remover director
+    - Credenciales
+    - Organigrama
+
+- Estadisticas Descriptivas
+    - Mapa de Calor
+    - Riesgos y Controles
+    - EROS
+    - VERRO
+    - Conciliación Automatica (Solo valido para Colte)
+
+- Riesgos
+    - Crear Riesgo
+    - Asociar Riesgo
+    - Manejo de Riesgos (En construcción)
+
+- Controles
+    - Crear Control
+    - Asociar Control
+    - Manejo de Controles (En construcción)
+
+- Eventos de Riesgo
+
+- Gestor de RO
+    - Casos por aprobar
+    - Gestión
+    - Contabilidad
+    - Mensajeria
+    - Plan de Acción
+    - Reporteria
+
+Adicional el repositorio cuenta con un manual de la herramienta, todas estas secciones se hablaran más adelante.
+
+
+## 🚀 Características principales
+
+### Roles
+
+El aplicativo cuenta con diferentes roles con diferentes acciones posibles dentro de la aplicación;
+
+- **Director:** Puede crear/modificar riesgos, controles, eventos. Tiene la función de delegar eventos de riesgo a miembros del equipo SARO y cerrar estos eventos cuando sean finalizados. Hace parte del flujo de aprobación (Creador, lider, director) de los riesgos, controles y asociar control. Puede agregar o retirar directores, crear credenciales, agregar procesos, cambiar roles y eliminar usuarios. Visualizar estadisticas descriptivas.
+
+Se encuentra en la tabla OrganigramaSARO columna DIRECTOR siendo 1 el director principal (este no se puede remover y solo hay uno) y 2 los directores secundarios, tienen la misma funcionalidad solo que solo puede haber un principal, puede haber varios secundarios.
+
+- **Miembro SARO:** Puede crear/modificar riesgos, controles, eventos. Gestiona el evento de riesgo en su totalidad (contabilidad, mensajes, plan de acción) hasta la finalización, visualizar estadisticas descriptivas.
+
+Se encuentra en la tabla OrganigramaSARO columna ANALISTA siendo 1 analistas y 0 no analistas, se pueden agregar o eliminar analistas.
+
+- **Lider:** Puede crear eventos, recibir mensajes. Hace parte del flujo de aprobación (Creador, lider, director) de los riesgos, controles y asociar control.
+
+Se encuentra en la tabla OrganigramaCOLTE columna APROBADOR siendo 1 lider y 0 no lider, se pueden agregar o eliminar lideres.
+
+- **Radicador de Eventos:** Puede crear eventos, recibir mensajes.
+---
+
+No pertenecen a analistas, directores o aprobadores por lo que al no ser ninguno son radicadores de eventos.
+
+### Consideraciones
+
+El aplicativo es autogestionable y se completa con la información que interactua el cliente, sin embargo, tambien tiene bases (VERRO) y se debe correr de manera mensual cada vez que el cliente sube un nuevo archivo VERRO al sharepoint compartido (bases.R).
+
+El aplicativo cuenta con correos electronicos automaticos por cada acción que se hace dentro de la aplicación.
+
+El modulo de seguimiento cuenta con un chat interactivo dondo los gestores pueden hablar con uno o varios usuarios, se suben archivos (blop storage) y se puede descargar como .zip, esto ya que tiene una ruta especificada en el codigo R.
+
+---
+
+### Migraciones
+
+- Riesgos, controles y eventos:
+
+En la carpeta otros se encuentran los .py y .ipynb para las migraciones de los riesgos controles y eventos, la información se sube a blop storage, se actualizan estos scripts y se ejecuta.
+Estos pueden cambiar de estructura dependiendo del archivo.
+
+- Mensajes, Seguimiento:
+
+El script subir.R sube varios dfs a diferentes tablas.
+
+---
+
+### Metodologias
+
+El aplicativo cuenta con metodologias ya establecidas.
+
+- Riesgos: Se pueden clasificar en impacto y probabilidad y tienen un rango entre 1 y 5, siendo la severidad la multiplicación de estos valores.
+
+![alt text](../www/tabla_escalas3.png)
+
+- Controles: Los controles tienen una calificación del control que se lo dan los atributos del control, además de mitigaciones de impacto y ocurrencia que son valores numericos del 1 al 100, y solo se puede seleccionar uno de estos impactos.
+
+![alt text](../www/tabla_metodologia_bien_bien.png)
+
+- Mapa de calor: A la fecha se calcula el riesgo residual junto con el inherente (que ya viene dado) de los riesgos y se mapean con aproximación hacia arriba.
+
+- Mitigaciones acumuladas y probabilidad/impacto residuales: se encuentra como fn_calificacion_controles_alaga (linea 374 funciones_controles.R).
+
+Por cada control, se calcula la probabilidad e impacto acumulados multiplicando la calificación del control por la mitigación de ocurrencia e impacto.
+
+```r
+controles_matriz <- controles %>%
+    rowwise() %>%
+    mutate(Calificacion_Control = as.numeric(fn_calificacion_control(
+      Tipo = Tipo_Control,
+      Clase = Clase_Control,
+      Documentacion = Doc_Control,
+      Evidencia = Evidencia_Aplicacion,
+      Complejidad = Complejidad_Control, 
+      Autoevaluacion = Autoev_Control,
+      Responsable = Resp_Control
+    ))/100,
+    Probabilidad_Acumulada = round(Calificacion_Control * as.numeric(Mitigacion_Ocurrencia)/100, 2),
+    Impacto_Acumulado = round(Calificacion_Control * as.numeric(Mitigacion_Impacto)/100, 2))
+```
+
+Por cada riesgo unico primero se establece una probabilidad e impacto de 0, se iteran por todos los controles asociados a este riesgo en especifico y se suma la probabilidad e impacto acumulados.
+
+Se multiplica la probabilidad/impacto residual por 1 menos la acumulada (si esta no supera 1)(o 100 dependiendo de la metodologia).
+```r
+  for (i in unique(riesgos$ID_Riesgo_Subproceso)) {
+    prob_acumulada <- 0
+    imp_acumulado <- 0
+    controles_asociados <- controles_matriz %>% filter(ID_Riesgo_Subproceso == i)
+    if (nrow(controles_asociados) == 0) {
+      prob_acumulada <- NA
+      imp_acumulado <- NA
+    } 
+    else {
+      for (j in 1:nrow(controles_asociados)) {
+        prob_acumulada <- prob_acumulada + round(as.numeric(controles_asociados$Probabilidad_Acumulada[j]), 2)
+        imp_acumulado  <- imp_acumulado  + round(as.numeric(controles_asociados$Impacto_Acumulado[j]),2)
+        #print(sprintf("Prob acumulada: %.4f, Impacto acumulado: %.4f", prob_acumulada, imp_acumulado))
+        
+        prob = as.numeric(controles_asociados$Prob_Ocurrencia[j])
+        imp  = as.numeric(controles_asociados$Impacto[j])
+      }
+      
+      prob_acumulada <- min(1, prob_acumulada)   #SE PONE EL MINIMO PORQUE NO TIENE SENTIDO UN VALOR NEGATIVO
+      imp_acumulado  <- min(1, imp_acumulado)
+      
+      #print(sprintf("ANTES del cálculo: Prob = %.4f, Imp = %.4f", prob, imp))
+      #print(sprintf("Prob acumulada: %.4f", prob_acumulada))
+      
+      prob_acumulada = prob * (1 - prob_acumulada)
+      imp_acumulado  = imp  * (1 - imp_acumulado)
+      
+      #print(sprintf("DESPUÉS del cálculo: Probabilidad residual = %.4f", prob_acumulada))
+      
+    }
+    resultados <- rbind(resultados, data.frame(
+      ID_Riesgo_Subproceso = i,
+      Probabilidad_Residual = round(prob_acumulada, 2),
+      Impacto_Residual = round(imp_acumulado, 2)
+    ))
+    
+  }
+```
+
+**Para subir todas las tablas hay que estar pendiente de la DB a la que se suba y si es append o replace (overwrite).**
+
+---
+
+### Actualizaciones
+
+El aplicativo tiene una actualización mensual del calculo del VERRO, esta automatizado solo se tiene que cambiar el nombre del archivo ej: NOMBRE_ARCHIVO_VERRO = "Coltefinanciera/SARO/Mayores/LIBRO MAYOR ENERO 2020-AGS2025.xlsx" (linea 37 de Bases) y dar source en bases.R.
+
+El archivo lo sube Colte en el onedrive,
+
+![alt text](image-4.png)
+
+descargar y guardar en la ruta de blop storage: 
+
+**Coltefinanciera/SARO/Mayores/**
+
+Se guarda con un nombre unico si este no viene por defecto.
+
+## 📂 Estructura del repositorio
+```plaintext
+.
+├── .github/                     # Workflows CI/CD
+│   └── workflows/
+│       └── correr_bases.yaml    # Suben su info (en construcción)
+
+├── Almacenamiento/              # Scripts sin utilidad (el trigger no se)
+│   ├── SQL scripts/
+│   │   └── Trigger delete rows.sql
+│   ├── dataframe.py
+│   ├── divipola.ipynb
+│   ├── notebook.ipynb
+│   └── VERRO.py
+
+├── API/                         # Documentación y colecciones de API SAC E
+│   ├── 240923 Documentación Servicio V2.pdf
+│   ├── campos_estandar.xlsx
+│   └── Registro API Colte.postman_collection.json
+
+├── Bases/                       # Scripts de bases para acualizar el verro y otras tablas
+│   ├── Tablas normativa/
+│   │   └── tabla_norma.R
+|   |   └── bases.R              # El script importante es este los demas ya estan finalizados
+│   └── VerRo/
+│       ├── calculo_verro.xlsx
+│       ├── CF.R
+│       ├── CILD.R
+│       ├── CS.R
+│       ├── IN.R
+│       ├── Verro.R               # Script donde se calcula el verro
+
+├── Funciones/                   # Funciones auxiliares en R
+│   ├── funciones_controles.R
+│   ├── funciones_eros.R
+│   ├── funciones_gestor.R
+│   ├── funciones_matrices.R
+│   ├── funciones_modificar.R
+│   ├── funciones_riesgos.R
+│   └── funciones_seguimiento.R
+
+├── Landing_page/                # Plantillas HTML para páginas de inicio
+│   ├── landing-page-normal.html
+│   └── landing-page-saro.html
+
+├── Otros/                       # Scripts de soporte, SQL y migraciones
+│   ├── Actualizar_cargos.ipynb           # Ya no se usa
+│   ├── Ajustar_horas_UTC.sql             # SQL con el que se ajusto las horas de Bogotá a UTC 
+│   ├── Cambio_Nombres_Organigrama.sql    # Info que Colte subio mal y se actualizo manualmente
+│   ├── Conciliar_Nombres_EROS.sql        # Conciliar nombres de AuraPortal a Pronus
+│   ├── CorreccionRespuestas.R            # Script para migrar mensajes
+│   ├── df_eros_renombrada.xlsx
+│   ├── LimpiezaEROS.ipynb                # Script para migrar EROS
+│   ├── Matriz_SeguimientoEROS.py
+│   ├── MigracionRespuestas.R
+│   ├── MigrarRiesgosInactivos.R          # Migrar Inactivos
+│   ├── Recuperar_casos.py                # Recuperar casos que estaban abiertos en AuraPortal
+│   ├── Riesgos y controles 10072025.xlsx
+│   ├── subir_sql_nueva_migracion.ipynb   # Script principal para migrar los riesgos controles y organigrama
+│   ├── subir.R                           # Archivo de R para subir varias tablas
+│   ├── TipodeDatoCasosEROS.sql
+│   ├── TipodeDatoCONTROLS.sql
+│   ├── TipodeDatoEROS.sql
+│   ├── TipodeDatoMensajesEROS.sql
+│   └── TipodeDatoRIESGOS.sql             # Ajuste de Tipo de datos para las tablas SQL
+
+├── server_scripts/              # Scripts de lógica del servidor (Shiny)
+│   ├── Admin_subtabs.R
+│   ├── AdminServer.R
+│   ├── ControlesServer.R
+│   ├── ErosServer.R
+│   ├── EstadisticasServer.R
+│   ├── GestorContaServer.R
+│   ├── GestorInfoActualModal.R
+│   ├── GestorInfoActualModificar.R
+│   ├── GestorInfoActualServer.R
+│   ├── GestorModificar.R
+│   ├── GestorPlanServer.R
+│   ├── GestorSeguimientoServer.R
+│   ├── GestorServer.R
+│   ├── GestorSubirGestServer.R
+│   ├── GestorSubirModifServer.R
+│   ├── GestorUI_Server.R
+│   ├── homepageServer.R
+│   ├── ReporteServer.R
+│   └── RiesgosServer.R
+
+├── ui_scripts/                  # Scripts de interfaz de usuario (UI)
+│   ├── 0. tablas requeridas.R
+│   ├── AdminUI.R
+│   ├── CasosUI.R
+│   ├── ControlesUI.R
+│   ├── Estadisticas_DescriptivasUI.R
+│   ├── Gestor_modulos_individuales.R
+│   ├── GestorUI.R
+│   ├── homepageUI.R
+│   └── RiesgosUI.R
+
+├── www/                         # Recursos estáticos
+│   ├── auth.js                  # JS para inicio de sesion con microsoft
+│   ├── DINPro-Light.ttf
+│   ├── favicon.ico              # Logo en el www
+│   ├── Fondo_landing_page.png
+│   ├── loader.gif
+│   ├── logo_horizontal-01.png
+│   ├── logo-pronuscontrol-horizontal1.png
+│   ├── pronus_logo.png
+│   ├── styles.css
+│   ├── tabla_escalas3.png
+│   ├── tabla_metodologia_bien_bien.png
+│   ├── tabla_metodologia_bien.png
+│   ├── tabla_metodologia1.png
+│   └── tabla_mitigaciones.png
+
+│
+├── .gitignore                   # Archivos ignorados por git
+├── .Renviron                    # Variables de entorno
+├── .Rhistory                    # Historial de comandos R
+├── .Rproj.user/                 # Configuración del proyecto RStudio
+│
+├── Casos_eros_recuperados.xlsx  # Dataset Excel
+├── Catalogos.xlsx               # Dataset Excel de catálogos
+├── Correccion_dayana_produccion.sql  # Script SQL
+├── Dockerfile                   # Despliegue en contenedor Docker
+├── Documentacion.mkd            # Documentación principal
+├── main.R                       # Script principal de la aplicación Shiny
+├── README.md                    # Documentación adicional
+└── RERO-Coltefinanciera.Rproj   # Proyecto RStudio
+```
+
+## 🔗 Conexiones
+
+ - **Bases de datos utilizadas:**
+ 
+ SQL Server, se cuenta con 3 DBs; Desarrollo (ColtefinancieraDB), pruebas (ColtefinancieraDBpruebas) y producción (ColtefinancieraDB_PRD), tambien se tiene un DB DEMO el cual se usa para mostrar los demos del RERO.
+
+ <img src="image-3.png" alt="Carpeta en blob storage" width="250"/>
+
+estas son las credenciales.
+
+```r
+Driver = "ODBC Driver 17 for SQL Server",
+server = "coltefinanciera-rcp-server.database.windows.net",
+database = "ColtefinancieraDB",
+UID = 'admin_colte',
+PWD = 'Pronus2024*'
+```
+
+Para cambiar de ambiente se debe cambiar la DB en dos partes:
+
+- main.R
+
+- 0. tablas requeridas.R
+
+Tablas:
+
+| Tabla            | Descripción        |
+|------------------|------------------|
+| Casos 1          | Casos en proceso de aprobación (Crear riesgos, controles, asociar control)    |
+| CasosEROS        | EROS en proceso de aprobación    |
+| Controles1       | Controles consolidados    |
+| ControlesInactivos   | Controles inactivos    |
+| credenciales_rero   | Credenciales del aplicativo    |
+| EROS             | EROS consolidados    |
+| Gestor           | Casos abiertos    |
+| HistoriaColteEROS          | Tabla estatica de info de AuraPortal    |
+| MensajesEROS        | Mensajes e introducciones manuales    |
+| Organigrama       | Tabla de los procesos    |
+| OrganigramaCOLTE          | Miembros de la compañia y lideres    |
+| OrganigramaSARO        | Miembros SARO, analistas y directores    |
+| PlanAccionEROS       | Plan de acción    |
+| Riesgos1          | Riesgos consolidados    |
+| RiesgosInactivos        | Riesgos inactivos    |
+| SeguimientoEROS       | Seguimiento de los EROS    |
+
+
+- **APIs externas:**
+
+El proyecto tiene una API llamada SAC E, tienes tres enlaces, desarrollo, pruebas y producción, estan en el grupo de recursos de **Coltefinanciera-rcp-prod** de Azure.
+
+Pruebas: apicoltepruebas-d0apbfdrh3e5dbda.eastus-01.azurewebsites.net
+
+Producción: apicolte-fyaye2e3hxb4efdp.eastus-01.azurewebsites.net
+
+- **Almacenamiento en la nube:**
+
+El aplicativo cuenta con una carpeta en blop storage.
+
+<img src="image.png" alt="Carpeta en blob storage" width="500"/>
+
+| Carpeta            | Descripción        |
+|------------------|------------------|
+| Archivos_EROS          | **Donde se guardan los archivos enviados por mensajeria**    |
+| Campos_api        | Campos de SAC E    |
+| CuentasContables       | Cuentas PUC Contabilidad    |
+| Data_RCP   | Archivos de bases    |
+| Divipola   | Divipola    |
+| Info Colte             | Archivos enviados por colte para migrar    |
+| Mayores           | Carpeta para subir el mayor para el VERRO    |
+| Mayores_previos          | tabla de mayores antes del ajuste del verro (ya no se usa)    |
+| Migraciones        | Archivos enviados por colte para migrar (carpeta que hizo Sergio)    |
+| People_soft        | Carpeta para subir el people soft para la conciliación automatica (solo colte)    |
+
+- **Github Actions:**
+
+A la fecha no se tiene implementado nada de CI/CD en este proyecto en producción.
+
+## 🔄 Reproducibilidad
+
+Este proyecto es reproducible a otras entidades y basta con copiar y pegar el repositorio, hay que tener en cuenta lo siguiente:
+
+- Copiar todos los archivos necesarios de la ruta de blop storage a una carpeta nueva para la entidad.
+- Cambiar los correos electronicos que se envian para que no digan Coltefinanciera.
+- Ajustar la ruta a la cual se suben y se descargan las bases (VERRO, divipola, etc).
+- Ajustar la ruta a la cual se suben y descargan los archivos enviados de mensajeria **MUY IMPORTANTE.** Para que no haya información cruzada de diferentes entidades.
+- Generar las 3 DBs desarrollo, producción, prueba en un SQL server del grupo de recursos de la entidad.
+- Implementar todas los triggers, keys y constrains de todas las tablas en sql server para las nuevas bases de datos.
+
+<img src="image-2.png" alt="Carpeta en blob storage" width="200"/>
+
+- Migrar toda la información de la nueva entidad en el formato requerido de las tablas.
+- Generar backups diarios de las tablas de las DBs.
+- Estar pendiente a posibles errores en la ejecución.
+- Dejar todo lo en mismo formato de ser posible.
+
+Riesgos1: Riesgos unicos por ID_Riesgo_Subproceso
+
+Controles1: Los controles pueden estar duplicados por ID_Control
+
+EROS: Eros unicos
+
+(Ver los codigos de la carpeta otros para más información)(El codigo de Integrity para esto esta **más organizado**)
+
+## 🤝 Mejoras
+
+Para contribuir a este proyecto clonalo desde Github, este proyecto tiene potencial de mejora en la estructura, orden y definición de variables reactivas para el ambiente global, manejo de actualización de tablas. Adicional del VERRO el cual se calcula todos los meses desde 0 por lo que el proceso se alarga mucho (guardar en SQL).
+
+Por parte del servidor se puede mejorar la memoria y la velocidad.
+
+
+## 📧 Contacto
+
+**Autor:** Nikolas Santacruz Mejia
+
+**LinkedIn:** [linkedin.com/in/nikolas-santacruz](https://www.linkedin.com/in/nikolas-santacruz?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app)
